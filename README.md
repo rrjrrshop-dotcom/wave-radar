@@ -74,14 +74,24 @@ npm run screenshot     # Playwright(Chromium)로 데스크톱 1440×900 / 모바
 `screenshot` 스크립트는 `playwright` devDependency와 Chromium이 필요합니다 (`npm i && npx playwright install chromium`).
 검수 결과 스크린샷은 `screenshots/`에 저장됩니다: `desktop-btc-chart.png`, `desktop-gold-chart.png`, `desktop-silver-chart.png`, `mobile-btc-chart.png` 등.
 
-## 배포 (Vercel)
+## 배포
+
+### GitHub Pages (현재 운영 중)
+
+- 주소: **https://rrjrrshop-dotcom.github.io/wave-radar/**
+- `main` 브랜치 루트(`/`)를 그대로 게시합니다. 빌드 없음.
+- GitHub Pages(무료)는 공개 저장소에서만 동작하므로 이 저장소는 **public**입니다(시크릿·개인정보 없음). 비공개로 되돌리면 Pages도 꺼집니다.
+- `data/markets.json`이 매일 07:30 KST Actions로 갱신·커밋되면 Pages가 자동으로 다시 배포합니다.
+
+### Vercel (Import 대기)
 
 빌드가 없는 정적 사이트입니다. Vercel에서 GitHub 저장소 `rrjrrshop-dotcom/wave-radar`를 Import하면 별도 설정 없이 루트(`index.html`)가 배포됩니다.
 
-- Framework Preset: **Other** · Build Command: 없음 · Output Directory: `.` (루트)
+- Framework Preset: **Other** · Build Command: 없음 · Output Directory: `.` (루트) · Root Directory: `./`
 - `vercel.json`: `cleanUrls`, `data/*` 재검증 캐시 헤더
 - `.vercelignore`: `node_modules`, `screenshots`, `scripts`, `raw` 제외
 - 원클릭 Import URL: `https://vercel.com/new/import?s=https://github.com/rrjrrshop-dotcom/wave-radar`
+- Import 후 **Deploy**를 누르면 Vercel 2단계 인증(인증 앱 6자리 코드)을 한 번 입력해야 프로젝트가 생성됩니다.
 
 ## 폴더 구조
 
