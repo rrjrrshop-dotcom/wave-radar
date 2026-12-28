@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e14" />
+  <title>파동 레이더 (Wave Radar) — 크립토 6 · 원자재 6 파동 예측</title>
+  <meta name="description" content="비트코인·이더리움 등 크립토 6종과 금·은·구리·원유·천연가스·플래티넘 6종의 실제 주봉 가격 데이터로 지지/저항, 매집 구간, 피보나치, 향후 파동 시나리오를 그려 주는 웹앱." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e14'/%3E%3Cpath d='M8 38 C16 14, 24 50, 32 30 S48 20, 40 40 S52 52, 56 34' fill='none' stroke='%23fb923c' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="34" height="34"><path d="M3 25 C9 6, 14 34, 20 18 S31 8, 26 26 S35 34, 37 20" fill="none" stroke="#fb923c" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1>파동 레이더 <span class="en">Wave Radar</span></h1>
+          <p>실제 주봉 가격으로 그리는 사이클 파동 시나리오 · 크립토 6 · 원자재 6</p>
+        </div>
+      </div>
+      <div class="top-meta">
+        <span class="badge strong" id="asofBadge">데이터 기준 —</span>
+        <span class="badge muted" id="sourceBadge">출처: Yahoo Finance 주봉 15년</span>
+      </div>
+      <nav class="tabs" id="groupTabs" aria-label="자산군 전환">
+        <button data-group="all" class="active" type="button">전체 12</button>
+        <button data-group="crypto" type="button">크립토 6</button>
+        <button data-group="commodity" type="button">원자재 6</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="cards-section" aria-label="종합 레이더">
+      <div class="section-head">
+        <h2>종합 레이더</h2>
+        <span class="hint">카드를 누르면 아래 상세 차트가 열립니다 · 미니 그래프 점선 = 기본 시나리오</span>
+      </div>
+      <div id="cards" class="cards"></div>
+    </section>
+
+    <section class="chart-section" id="chartSection" aria-label="상세 파동 차트">
+      <div class="chart-head">
+        <div class="asset-head">
+          <span class="asset-icon" id="assetIcon">B</span>
+          <div class="asset-title-wrap">
+            <h2 id="assetTitle">—</h2>
+            <div class="asset-sub" id="assetSub">—</div>
+          </div>
+          <div class="asset-price-wrap">
+            <div class="asset-price-line">
+              <strong id="assetPrice">—</strong>
+              <span id="assetChange" class="change">—</span>
+            </div>
+            <div class="asset-stage-line">
+              <span class="stage-badge" id="assetStage">—</span>
+              <span class="stage-conf" id="assetConf">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="control-group">
+            <span class="ctl-label">기간</span>
+            <div class="seg" id="tfControls">
+              <button data-tf="1y" type="button">1년</button>
+              <button data-tf="3y" type="button">3년</button>
+              <button data-tf="5y" class="active" type="button">5년</button>
+              <button data-tf="all" type="button">전체</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <span class="ctl-label">시나리오</span>
+            <div class="seg scenario-seg" id="scControls">
+              <button data-sc="base" class="active" type="button"><i class="sw base"></i>기본</button>
+              <button data-sc="bull" type="button"><i class="sw bull"></i>강세</button>
+              <button data-sc="bear" type="button"><i class="sw bear"></i>약세</button>
+            </div>
+          </div>
+          <div class="control-group grow">
+            <span class="ctl-label">오버레이</span>
+            <div class="chips" id="overlayControls">
+              <button data-ov="sma" class="on" type="button">20/50/200주선</button>
+              <button data-ov="zone" class="on" type="button">수요·매집 구간</button>
+              <button data-ov="fib" class="on" type="button">피보나치</button>
+              <button data-ov="labels" class="on" type="button">파동 라벨</button>
+              <button data-ov="forecast" class="on" type="button">예측 경로</button>
+            </div>
+          </div>
+        </div>
+        <div class="legend-row" id="chartLegend"></div>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="chart" aria-label="주봉 캔들스틱과 예측 파동 차트"></canvas>
+        <div class="tooltip" id="tooltip" hidden></div>
+      </div>
+      <div class="scenario-note" id="scenarioNote"></div>
+      <div class="chart-tip">휠·핀치로 확대/축소, 드래그로 좌우 이동, 더블클릭으로 초기화</div>
+    </section>
+
+    <section class="analysis" aria-label="분석 패널">
+      <div class="panel narrative-panel">
+        <div class="panel-head">
+          <h3>현재 위치 해석</h3>
+          <span class="hint">실제 가격·지표에서 자동 계산한 요약</span>
+        </div>
+        <ol id="narrative" class="narrative"></ol>
+
+        <div class="panel-head sub">
+          <h3>주요 경유지 타임라인</h3>
+          <span class="hint" id="timelineSub">기본 시나리오 · 78주</span>
+        </div>
+        <div id="timeline" class="timeline"></div>
+      </div>
+
+      <div class="panel indicator-panel">
+        <div class="panel-head">
+          <h3>기술 지표</h3>
+          <span class="hint">주봉 기준</span>
+        </div>
+        <div id="indicatorCards" class="ind-grid"></div>
+        <div class="cycle-box" id="cycleBox"></div>
+      </div>
+    </section>
+
+    <footer class="disclaimer">
+      <p class="disclaimer-main"><strong>투명성 안내</strong> · <span id="disclaimerText"></span></p>
+      <p class="method" id="methodText"></p>
+      <p class="method">데이터: <a href="https://finance.yahoo.com/" target="_blank" rel="noopener">Yahoo Finance Chart API</a> 주봉(OHLCV 15년) · 과거 가격은 실제 시세이며, 예측 경로는 위 규칙으로 자동 계산된 시나리오입니다.</p>
+    </footer>
+  </main>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+node_modules
+screenshots
+scripts
+raw
+.github
+README.md
+package.json
+package-lock.json

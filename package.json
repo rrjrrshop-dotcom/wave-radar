@@ -1,0 +1,16 @@
+{
+  "name": "wave-radar",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "파동 레이더 (Wave Radar) — 크립토 6종·원자재 6종 실제 주봉 가격 기반 파동 예측 정적 웹앱",
+  "scripts": {
+    "update": "node scripts/fetch-and-analyze.mjs",
+    "verify": "node scripts/verify.mjs",
+    "screenshot": "node scripts/screenshot.mjs",
+    "serve": "python3 -m http.server 4173"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}
