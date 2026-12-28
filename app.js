@@ -263,7 +263,10 @@ function selectAsset(id, opts = {}) {
   renderDetail();
   render();
   if (!opts.initial && window.innerWidth <= 900) {
-    el.chartSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const topbar = document.querySelector('.topbar');
+    const offset = (topbar ? topbar.getBoundingClientRect().height : 0) + 8;
+    const y = el.chartSection.getBoundingClientRect().top + window.scrollY - offset;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
   }
 }
 
