@@ -321,21 +321,42 @@ function clusterLows(pivots, fromIdx, C) {
 }
 
 
+/* ────────────────────────────── 봉 유효성 가드 ────────────────────────────── */
+// WTI 2020-04 음수 가격은 실제 역사 기록(2020-04-20 종가 -$37.63)이라 예외로 허용한다.
+function isNegativePriceException(cfg, tSec) {
+  if (cfg?.id !== 'WTI') return false;
+  const d = new Date(tSec * 1000);
+  return d.getUTCFullYear() === 2020 && d.getUTCMonth() === 3;
+}
+
+// 0 이하·비정상 OHLC 봉 방어. Yahoo가 현재 세션 부분 봉을 O=H=L=0, C=현재가로 내려주는 경우가 있어
+// (2026-12-31 CME 원자재 6종) 그런 봉은 채택하지 않는다.
+export function isValidBar(cfg, t, o, h, l, c) {
+  if (![t, o, h, l, c].every((x) => Number.isFinite(x))) return false;
+  if (!(o > 0 && h > 0 && l > 0 && c > 0) && !isNegativePriceException(cfg, t)) return false;
+  if (h < Math.max(o, c) - 1e-9 || l > Math.min(o, c) + 1e-9) return false;
+  return true;
+}
+
 /* ────────────────────────────── 메인 분석 ────────────────────────────── */
 export function analyzeAsset(cfg, raw) {
   // raw: { symbol, meta, timestamps[], quote{o,h,l,c,v} }
   const bars = [];
   for (let i = 0; i < raw.timestamps.length; i++) {
+    const t = raw.timestamps[i];
     const o = raw.quote.open[i], h = raw.quote.high[i], l = raw.quote.low[i], c = raw.quote.close[i], v = raw.quote.volume[i];
-    if (![o, h, l, c].every((x) => Number.isFinite(x))) continue;
-    bars.push({ t: raw.timestamps[i], o, h, l, c, v: Number.isFinite(v) ? v : 0 });
+    if (!isValidBar(cfg, t, o, h, l, c)) continue;
+    bars.push({ t, o, h, l, c, v: Number.isFinite(v) ? v : 0 });
   }
   bars.sort((a, b) => a.t - b.t);
   // 중복 타임스탬프 제거
   for (let i = bars.length - 1; i > 0; i--) if (bars[i].t === bars[i - 1].t) bars.splice(i - 1, 1);
+  if (!bars.length) throw new Error(`${cfg.symbol}: 유효한 주봉이 없습니다`);
 
   const n = bars.length;
-  const livePrice = Number.isFinite(raw.meta.regularMarketPrice) ? raw.meta.regularMarketPrice : bars[n - 1].c;
+  // 현재가도 양의 유한수일 때만 병합하고, 아니면 마지막 유효 봉 종가를 그대로 쓴다.
+  const rawLive = raw.meta.regularMarketPrice;
+  const livePrice = Number.isFinite(rawLive) && rawLive > 0 ? rawLive : bars[n - 1].c;
   // 진행 중인 마지막 주봉은 현재가로 갱신 (실시간 가격과 캔들 연속성 유지)
   const lastBar = bars[n - 1];
   lastBar.c = livePrice;
@@ -956,7 +977,9 @@ async function main() {
   }
 }
 
-main().catch((e) => {
-  console.error('❌ 실패:', e);
-  process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((e) => {
+    console.error('❌ 실패:', e);
+    process.exit(1);
+  });
+}
